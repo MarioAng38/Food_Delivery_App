@@ -364,15 +364,15 @@ Bash or WSL; PowerShell handles the quotes differently.
 
 `package-lock.json` was updated with `npm install` after the removal.
 
-| ID    | Requirement                                        | Where (permalink)                                                                                         | How to check                    |
-| ----- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| S9-R1 | `npm run dev` in `backend/` starts the API on 3001 | [`backend/package.json`](./backend/package.json), [`server.js#L3-L7`](./backend/src/server.js#L3-L7)      | Run it, open `/health`          |
-| S9-R2 | All five routes answer with the right codes        | [`routes/comenzi.js#L30-L71`](./backend/src/routes/comenzi.js#L30-L71)                                    | curl commands above             |
-| S9-R3 | Invalid data returns 400 with a clear message      | [`validation.js#L9-L62`](./backend/src/validation.js#L9-L62)                                              | POST with an empty name         |
-| S9-R4 | React app works with json-server removed           | [`frontend/package.json`](./frontend/package.json), [`api.js#L9-L13`](./frontend/src/api.js#L9-L13)       | Stop everything but the backend |
-| S9-R5 | No CORS errors in the browser console              | [`app.js#L9`](./backend/src/app.js#L9)                                                                    | Open the console                |
-| S9-R6 | README Stage 9 section and AI log                  | [`README.md#stage-9-own-backend`](./README.md#stage-9-own-backend), [`etapa-09.md`](./ai-log/etapa-09.md) | Read both documents             |
-| S9-R7 | "Stage 9" commit pushed                            | _add the commit link after pushing_                                                                       | Check commit history            |
+| ID    | Requirement                                        | Where (permalink)                                                                                            | How to check                    |
+| ----- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------- |
+| S9-R1 | `npm run dev` in `backend/` starts the API on 3001 | [`backend/package.json`](./backend/package.json), [`server.js#L3-L7`](./backend/src/server.js#L3-L7)         | Run it, open `/health`          |
+| S9-R2 | All five routes answer with the right codes        | [`routes/comenzi.js#L30-L71`](./backend/src/routes/comenzi.js#L30-L71)                                       | curl commands above             |
+| S9-R3 | Invalid data returns 400 with a clear message      | [`validation.js#L9-L62`](./backend/src/validation.js#L9-L62)                                                 | POST with an empty name         |
+| S9-R4 | React app works with json-server removed           | [`frontend/package.json`](./frontend/package.json), [`api.js#L9-L13`](./frontend/src/api.js#L9-L13)          | Stop everything but the backend |
+| S9-R5 | No CORS errors in the browser console              | [`app.js#L9`](./backend/src/app.js#L9)                                                                       | Open the console                |
+| S9-R6 | README Stage 9 section and AI log                  | [`README.md#stage-9-own-backend`](./README.md#stage-9-own-backend), [`etapa-09.md`](./ai-log/etapa-09.md)    | Read both documents             |
+| S9-R7 | "Stage 9" commit pushed                            | [`ae2cb18`](https://github.com/MarioAng38/Food_Delivery_App/commit/ae2cb1854ddf8e97784a6eecfbb8bffc52815a14) | Check commit history            |
 
 - [x] S9-R1 `npm run dev` in `backend/` starts the server on port 3001
 - [x] S9-R2 The five routes answer correctly from curl, with the codes from table 9.1
@@ -380,4 +380,4 @@ Bash or WSL; PowerShell handles the quotes differently.
 - [x] S9-R4 The React app works with json-server stopped and removed from the project
 - [x] S9-R5 The browser console has no CORS errors
 - [x] S9-R6 README Stage 9 section and `ai-log/etapa-09.md` are complete
-- [ ] S9-R7 The "Stage 9" commit is published on GitHub
+- [x] S9-R7 The "Stage 9" commit is published on GitHub
