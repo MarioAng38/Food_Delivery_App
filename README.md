@@ -25,19 +25,12 @@ Sample data used across all stages:
 ## How to run
 
 ```sh
-cd frontend
-npm install
-npm run api
+cd backend && npm install && npm run dev     # terminal 1, API on port 3001
+cd frontend && npm install && npm run dev    # terminal 2, app on port 5173
 ```
 
-In a second terminal:
-
-```sh
-cd frontend
-npm run dev
-```
-
-Then open the address printed in the terminal (http://localhost:5173).
+Then open http://localhost:5173. Copy `backend/.env.example` to `backend/.env`
+to change the port or the allowed CORS origin.
 
 ## AI usage
 
@@ -48,6 +41,7 @@ Then open the address printed in the terminal (http://localhost:5173).
 | GitHub Copilot | Stage 6: API loading and documentation          |
 | GitHub Copilot | Stage 7: Validation and test IDs                |
 | Claude Code    | Stage 8: Validation for routing and CSS Modules |
+| Claude Code    | Stage 9: Express backend and API checks         |
 
 Details per stage: see the ai-log/ folder.
 
@@ -61,6 +55,7 @@ Details per stage: see the ai-log/ folder.
 - [x] Stage 6: loading data from a mock API
 - [x] Stage 7: validated order form and API persistence
 - [x] Stage 8: routing, detail page, and CSS Modules
+- [x] Stage 9: own backend with Express
 
 ## Stage 1: static mockup
 
@@ -70,16 +65,16 @@ marked as delivered. Two columns on desktop, one column below 700px, a dark
 theme that follows the system setting, and a visible focus outline for keyboard
 navigation. Open `mockup/index.html` in a browser.
 
-| ID    | Requirement                                          | Where (permalink)                                                                                                                       | How to check                    |
-| ----- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| S1-R1 | README: description, fields, test items, how to run  | [`README.md`](./README.md)                                                                                                              | Read                            |
-| S1-R2 | AI usage section                                     | [`README.md#ai-usage`](./README.md#ai-usage)                                                                                            | Read                            |
-| S1-R3 | AI log for stage 1                                   | [`etapa-01.md`](./ai-log/etapa-01.md)                                                                                                   | Read                            |
-| S1-R4 | Header, form (text + select), list with three orders | [`index.html#L10-L13`](./mockup/index.html#L10-L13), [`index.html#L18-L31`](./mockup/index.html#L18-L31), [`index.html#L44-L63`](./mockup/index.html#L44-L63) | Open the page                   |
-| S1-R5 | The delivered order looks different                  | [`style.css#L169`](./mockup/css/style.css#L169)                                                                                               | Look at the second order        |
-| S1-R6 | Two columns on desktop, one below 700px              | [`style.css#L77-L86`](./mockup/css/style.css#L77-L86), [`style.css#L182-L186`](./mockup/css/style.css#L182-L186)                                    | Resize the window below 700px   |
-| S1-R7 | Visible focus, readable dark theme                   | [`style.css#L128-L135`](./mockup/css/style.css#L128-L135), [`style.css#L20-L38`](./mockup/css/style.css#L20-L38)                                    | Press Tab; switch to dark mode  |
-| S1-R8 | "Stage 1" commit pushed                              | [`1e53e9f`](https://github.com/MarioAng38/Food_Delivery_App/commit/1e53e9fef5435444edc29a115a31e2fa0fb4222e)                                                                      | Check commit history            |
+| ID    | Requirement                                          | Where (permalink)                                                                                                                                             | How to check                   |
+| ----- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| S1-R1 | README: description, fields, test items, how to run  | [`README.md`](./README.md)                                                                                                                                    | Read                           |
+| S1-R2 | AI usage section                                     | [`README.md#ai-usage`](./README.md#ai-usage)                                                                                                                  | Read                           |
+| S1-R3 | AI log for stage 1                                   | [`etapa-01.md`](./ai-log/etapa-01.md)                                                                                                                         | Read                           |
+| S1-R4 | Header, form (text + select), list with three orders | [`index.html#L10-L13`](./mockup/index.html#L10-L13), [`index.html#L18-L31`](./mockup/index.html#L18-L31), [`index.html#L44-L63`](./mockup/index.html#L44-L63) | Open the page                  |
+| S1-R5 | The delivered order looks different                  | [`style.css#L169`](./mockup/css/style.css#L169)                                                                                                               | Look at the second order       |
+| S1-R6 | Two columns on desktop, one below 700px              | [`style.css#L77-L86`](./mockup/css/style.css#L77-L86), [`style.css#L182-L186`](./mockup/css/style.css#L182-L186)                                              | Resize the window below 700px  |
+| S1-R7 | Visible focus, readable dark theme                   | [`style.css#L128-L135`](./mockup/css/style.css#L128-L135), [`style.css#L20-L38`](./mockup/css/style.css#L20-L38)                                              | Press Tab; switch to dark mode |
+| S1-R8 | "Stage 1" commit pushed                              | [`1e53e9f`](https://github.com/MarioAng38/Food_Delivery_App/commit/1e53e9fef5435444edc29a115a31e2fa0fb4222e)                                                  | Check commit history           |
 
 - [x] S1-R1 The theme is approved, and the README has the description, fields, test items, and how to run
 - [x] S1-R2 The README has the AI usage section
@@ -96,15 +91,15 @@ Plain JavaScript, no DOM. `mockup/comenzi.js` holds the order array and the
 functions that read and change it. Results are printed in the browser console
 (F12) when `mockup/index.html` is opened.
 
-| ID    | Requirement                                              | Where (permalink)                                                                                                       | How to check                |
-| ----- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| S2-R1 | JS file linked, logs when the page opens                 | [`index.html#L67`](./mockup/index.html#L67)                                                                                   | Open the page, press F12    |
-| S2-R2 | 3+ orders with id, name, state, and fixed label          | [`comenzi.js#L4-L8`](./mockup/comenzi.js#L4-L8)                                                                               | Read                        |
-| S2-R3 | List, count, search, add, toggle, delete                 | [`comenzi.js#L10-L57`](./mockup/comenzi.js#L10-L57)                                                                           | Console output              |
-| S2-R4 | Adding rejects an empty name and an unknown label        | [`comenzi.js#L29-L49`](./mockup/comenzi.js#L29-L49), [`comenzi.js#L77-L79`](./mockup/comenzi.js#L77-L79)                            | Last two console lines      |
-| S2-R5 | The original array stays unchanged                       | [`comenzi.js#L68`](./mockup/comenzi.js#L68)                                                                                   | Console line                |
-| S2-R6 | README Stage 2 section and AI log                        | [`README.md#stage-2-data-logic`](./README.md#stage-2-data-logic), [`etapa-02.md`](./ai-log/etapa-02.md)                 | Read                        |
-| S2-R7 | "Stage 2" commit pushed                                  | [`442e4d3`](https://github.com/MarioAng38/Food_Delivery_App/commit/442e4d3628ca01536babc096c4afd4518605a3ba)                                                      | Check commit history        |
+| ID    | Requirement                                       | Where (permalink)                                                                                            | How to check             |
+| ----- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------ |
+| S2-R1 | JS file linked, logs when the page opens          | [`index.html#L67`](./mockup/index.html#L67)                                                                  | Open the page, press F12 |
+| S2-R2 | 3+ orders with id, name, state, and fixed label   | [`comenzi.js#L4-L8`](./mockup/comenzi.js#L4-L8)                                                              | Read                     |
+| S2-R3 | List, count, search, add, toggle, delete          | [`comenzi.js#L10-L57`](./mockup/comenzi.js#L10-L57)                                                          | Console output           |
+| S2-R4 | Adding rejects an empty name and an unknown label | [`comenzi.js#L29-L49`](./mockup/comenzi.js#L29-L49), [`comenzi.js#L77-L79`](./mockup/comenzi.js#L77-L79)     | Last two console lines   |
+| S2-R5 | The original array stays unchanged                | [`comenzi.js#L68`](./mockup/comenzi.js#L68)                                                                  | Console line             |
+| S2-R6 | README Stage 2 section and AI log                 | [`README.md#stage-2-data-logic`](./README.md#stage-2-data-logic), [`etapa-02.md`](./ai-log/etapa-02.md)      | Read                     |
+| S2-R7 | "Stage 2" commit pushed                           | [`442e4d3`](https://github.com/MarioAng38/Food_Delivery_App/commit/442e4d3628ca01536babc096c4afd4518605a3ba) | Check commit history     |
 
 - [x] S2-R1 The JavaScript file is linked to the page and logs to the console when it opens
 - [x] S2-R2 The array has at least three orders, each with id, name, state, and fixed label
@@ -120,15 +115,15 @@ The app lives in `frontend/`, built with Vite and React. The orders from the
 README are rendered by the main component, with the app name and a counter
 computed from the data. The Stage 1 styles are reused.
 
-| ID    | Requirement                                   | Where (permalink)                                                                                                                                  | How to check                     |
-| ----- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
-| S3-R1 | `npm run dev` starts without errors           | [`package.json`](./frontend/package.json)                                                                                                          | `npm install`, `npm run dev`     |
-| S3-R2 | App name and counter                          | [`App.jsx#L8-L22`](https://github.com/MarioAng38/Food_Delivery_App/blob/d1e9f4441397e7fbc74e81597ab3aa3104aab9d5/frontend/src/App.jsx#L8-L22)                                                 | Edit the data, save              |
-| S3-R3 | Data from the README, not from the example    | [`App.jsx#L1-L5`](https://github.com/MarioAng38/Food_Delivery_App/blob/d1e9f4441397e7fbc74e81597ab3aa3104aab9d5/frontend/src/App.jsx#L1-L5)                                                   | Compare with the README          |
-| S3-R4 | Stage 1 styles reused                         | [`App.css`](https://github.com/MarioAng38/Food_Delivery_App/blob/d1e9f4441397e7fbc74e81597ab3aa3104aab9d5/frontend/src/App.css)                                                               | Look at the page                 |
-| S3-R5 | `node_modules` ignored; `npm run build` works | [`.gitignore`](./frontend/.gitignore)                                                                                                              | `npm run build`                  |
-| S3-R6 | README Stage 3 section and AI log             | [`README.md#stage-3-vite-and-react-project`](./README.md#stage-3-vite-and-react-project), [`etapa-03.md`](./ai-log/etapa-03.md)                    | Read                             |
-| S3-R7 | "Stage 3" commit pushed                       | [`d1e9f44`](https://github.com/MarioAng38/Food_Delivery_App/commit/d1e9f4441397e7fbc74e81597ab3aa3104aab9d5)                                                                                 | Check commit history             |
+| ID    | Requirement                                   | Where (permalink)                                                                                                                             | How to check                 |
+| ----- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| S3-R1 | `npm run dev` starts without errors           | [`package.json`](./frontend/package.json)                                                                                                     | `npm install`, `npm run dev` |
+| S3-R2 | App name and counter                          | [`App.jsx#L8-L22`](https://github.com/MarioAng38/Food_Delivery_App/blob/d1e9f4441397e7fbc74e81597ab3aa3104aab9d5/frontend/src/App.jsx#L8-L22) | Edit the data, save          |
+| S3-R3 | Data from the README, not from the example    | [`App.jsx#L1-L5`](https://github.com/MarioAng38/Food_Delivery_App/blob/d1e9f4441397e7fbc74e81597ab3aa3104aab9d5/frontend/src/App.jsx#L1-L5)   | Compare with the README      |
+| S3-R4 | Stage 1 styles reused                         | [`App.css`](https://github.com/MarioAng38/Food_Delivery_App/blob/d1e9f4441397e7fbc74e81597ab3aa3104aab9d5/frontend/src/App.css)               | Look at the page             |
+| S3-R5 | `node_modules` ignored; `npm run build` works | [`.gitignore`](./frontend/.gitignore)                                                                                                         | `npm run build`              |
+| S3-R6 | README Stage 3 section and AI log             | [`README.md#stage-3-vite-and-react-project`](./README.md#stage-3-vite-and-react-project), [`etapa-03.md`](./ai-log/etapa-03.md)               | Read                         |
+| S3-R7 | "Stage 3" commit pushed                       | [`d1e9f44`](https://github.com/MarioAng38/Food_Delivery_App/commit/d1e9f4441397e7fbc74e81597ab3aa3104aab9d5)                                  | Check commit history         |
 
 - [x] S3-R1 `npm run dev` starts without errors
 - [x] S3-R2 The page shows the app name and a counter computed from the data
@@ -142,15 +137,15 @@ computed from the data. The Stage 1 styles are reused.
 
 `OrderList` receives the complete array and renders one `OrderCard` per order. `OrderCard` receives a single order through props and displays its name, delivery status, restaurant, and payment method. An empty array displays a message instead of a list.
 
-| ID    | Requirement                                  | Where (permalink)                                                                                                                                        | How to check                                     |
-| ----- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| S4-R1 | At least two components in `src/components/` | [`OrderCard.tsx#L1-L15`](https://github.com/MarioAng38/Food_Delivery_App/blob/ae30355137fdf7cee27dddf5383cfe84bc3582f6/frontend/src/components/OrderCard.tsx#L1-L15), [`OrderList.tsx#L1-L9`](https://github.com/MarioAng38/Food_Delivery_App/blob/ae30355137fdf7cee27dddf5383cfe84bc3582f6/frontend/src/components/OrderList.tsx#L1-L9)         | Open the files                                   |
-| S4-R2 | Card receives data through props             | [`OrderCard.tsx#L9-L15`](https://github.com/MarioAng38/Food_Delivery_App/blob/ae30355137fdf7cee27dddf5383cfe84bc3582f6/frontend/src/components/OrderCard.tsx#L9-L15)                                                                                 | Read the `comanda` prop                          |
-| S4-R3 | List uses `map` and `key={id}`               | [`OrderList.tsx#L14-L23`](https://github.com/MarioAng38/Food_Delivery_App/blob/ae30355137fdf7cee27dddf5383cfe84bc3582f6/frontend/src/components/OrderList.tsx#L14-L23)                                                                               | Run the app and check the browser console        |
-| S4-R4 | Empty list displays a message                | [`OrderList.tsx#L9-L12`](https://github.com/MarioAng38/Food_Delivery_App/blob/ae30355137fdf7cee27dddf5383cfe84bc3582f6/frontend/src/components/OrderList.tsx#L9-L12)                                                                                 | Set `comenzi` to `[]`                            |
-| S4-R5 | Delivery state changes the card appearance   | [`OrderCard.tsx#L17-L24`](https://github.com/MarioAng38/Food_Delivery_App/blob/ae30355137fdf7cee27dddf5383cfe84bc3582f6/frontend/src/components/OrderCard.tsx#L17-L24)                                                                               | Toggle the `delivered` value                     |
-| S4-R6 | README and AI log updated                    | [`README.md#stage-4-components`](./README.md#stage-4-components), [`etapa-04.md`](./ai-log/etapa-04.md)                                                  | Read these files                                 |
-| S4-R7 | Stage 4 commit published on GitHub           | [`ae30355`](https://github.com/MarioAng38/Food_Delivery_App/commit/ae30355), [`0e98fca`](https://github.com/MarioAng38/Food_Delivery_App/commit/0e98fca) | Commits `ae30355` and `0e98fca` pushed to `main` |
+| ID    | Requirement                                  | Where (permalink)                                                                                                                                                                                                                                                                                                                        | How to check                                     |
+| ----- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| S4-R1 | At least two components in `src/components/` | [`OrderCard.tsx#L1-L15`](https://github.com/MarioAng38/Food_Delivery_App/blob/ae30355137fdf7cee27dddf5383cfe84bc3582f6/frontend/src/components/OrderCard.tsx#L1-L15), [`OrderList.tsx#L1-L9`](https://github.com/MarioAng38/Food_Delivery_App/blob/ae30355137fdf7cee27dddf5383cfe84bc3582f6/frontend/src/components/OrderList.tsx#L1-L9) | Open the files                                   |
+| S4-R2 | Card receives data through props             | [`OrderCard.tsx#L9-L15`](https://github.com/MarioAng38/Food_Delivery_App/blob/ae30355137fdf7cee27dddf5383cfe84bc3582f6/frontend/src/components/OrderCard.tsx#L9-L15)                                                                                                                                                                     | Read the `comanda` prop                          |
+| S4-R3 | List uses `map` and `key={id}`               | [`OrderList.tsx#L14-L23`](https://github.com/MarioAng38/Food_Delivery_App/blob/ae30355137fdf7cee27dddf5383cfe84bc3582f6/frontend/src/components/OrderList.tsx#L14-L23)                                                                                                                                                                   | Run the app and check the browser console        |
+| S4-R4 | Empty list displays a message                | [`OrderList.tsx#L9-L12`](https://github.com/MarioAng38/Food_Delivery_App/blob/ae30355137fdf7cee27dddf5383cfe84bc3582f6/frontend/src/components/OrderList.tsx#L9-L12)                                                                                                                                                                     | Set `comenzi` to `[]`                            |
+| S4-R5 | Delivery state changes the card appearance   | [`OrderCard.tsx#L17-L24`](https://github.com/MarioAng38/Food_Delivery_App/blob/ae30355137fdf7cee27dddf5383cfe84bc3582f6/frontend/src/components/OrderCard.tsx#L17-L24)                                                                                                                                                                   | Toggle the `delivered` value                     |
+| S4-R6 | README and AI log updated                    | [`README.md#stage-4-components`](./README.md#stage-4-components), [`etapa-04.md`](./ai-log/etapa-04.md)                                                                                                                                                                                                                                  | Read these files                                 |
+| S4-R7 | Stage 4 commit published on GitHub           | [`ae30355`](https://github.com/MarioAng38/Food_Delivery_App/commit/ae30355), [`0e98fca`](https://github.com/MarioAng38/Food_Delivery_App/commit/0e98fca)                                                                                                                                                                                 | Commits `ae30355` and `0e98fca` pushed to `main` |
 
 ## Stage 5: local state and events
 
@@ -159,16 +154,16 @@ and the counters in the header follow automatically. A button in the
 header switches between light and dark mode. Changes are lost on refresh,
 which is what stage 6 and stage 10 fix.
 
-| ID    | Requirement                                         | Where (permalink)                                                                                                                                             | How to check                                             |
-| ----- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| S5-R1 | Order list is kept in `useState` in `App`           | [`App.jsx#L4-L11`](https://github.com/MarioAng38/Food_Delivery_App/blob/db387fe148325f4286d78a0d54669472a67e2363/frontend/src/App.jsx#L4-L11)                                                                                                             | Read the initial list and state declaration              |
-| S5-R2 | Toggling updates state and the card appearance      | [`App.jsx#L27-L30`](https://github.com/MarioAng38/Food_Delivery_App/blob/db387fe148325f4286d78a0d54669472a67e2363/frontend/src/App.jsx#L27-L30), [`OrderCard.tsx#L17-L24`](https://github.com/MarioAng38/Food_Delivery_App/blob/db387fe148325f4286d78a0d54669472a67e2363/frontend/src/components/OrderCard.tsx#L17-L24)                               | Toggle an order's checkbox                               |
-| S5-R3 | Deleting removes an order with an accessible button | [`App.jsx#L32-L34`](https://github.com/MarioAng38/Food_Delivery_App/blob/db387fe148325f4286d78a0d54669472a67e2363/frontend/src/App.jsx#L32-L34), [`OrderCard.tsx#L31-L38`](https://github.com/MarioAng38/Food_Delivery_App/blob/db387fe148325f4286d78a0d54669472a67e2363/frontend/src/components/OrderCard.tsx#L31-L38)                               | Click **Sterge**; inspect its accessible name            |
-| S5-R4 | Undelivered count is derived, not stored            | [`App.jsx#L13`](https://github.com/MarioAng38/Food_Delivery_App/blob/db387fe148325f4286d78a0d54669472a67e2363/frontend/src/App.jsx#L13)                                                                                                                   | Toggle an order and watch the count                      |
-| S5-R5 | State updates are immutable                         | [`App.jsx#L27-L34`](https://github.com/MarioAng38/Food_Delivery_App/blob/db387fe148325f4286d78a0d54669472a67e2363/frontend/src/App.jsx#L27-L34)                                                                                                           | Read the `map` and `filter` state updates                |
+| ID    | Requirement                                         | Where (permalink)                                                                                                                                                                                                                                                                                                                                                                                                                                 | How to check                                             |
+| ----- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| S5-R1 | Order list is kept in `useState` in `App`           | [`App.jsx#L4-L11`](https://github.com/MarioAng38/Food_Delivery_App/blob/db387fe148325f4286d78a0d54669472a67e2363/frontend/src/App.jsx#L4-L11)                                                                                                                                                                                                                                                                                                     | Read the initial list and state declaration              |
+| S5-R2 | Toggling updates state and the card appearance      | [`App.jsx#L27-L30`](https://github.com/MarioAng38/Food_Delivery_App/blob/db387fe148325f4286d78a0d54669472a67e2363/frontend/src/App.jsx#L27-L30), [`OrderCard.tsx#L17-L24`](https://github.com/MarioAng38/Food_Delivery_App/blob/db387fe148325f4286d78a0d54669472a67e2363/frontend/src/components/OrderCard.tsx#L17-L24)                                                                                                                           | Toggle an order's checkbox                               |
+| S5-R3 | Deleting removes an order with an accessible button | [`App.jsx#L32-L34`](https://github.com/MarioAng38/Food_Delivery_App/blob/db387fe148325f4286d78a0d54669472a67e2363/frontend/src/App.jsx#L32-L34), [`OrderCard.tsx#L31-L38`](https://github.com/MarioAng38/Food_Delivery_App/blob/db387fe148325f4286d78a0d54669472a67e2363/frontend/src/components/OrderCard.tsx#L31-L38)                                                                                                                           | Click **Sterge**; inspect its accessible name            |
+| S5-R4 | Undelivered count is derived, not stored            | [`App.jsx#L13`](https://github.com/MarioAng38/Food_Delivery_App/blob/db387fe148325f4286d78a0d54669472a67e2363/frontend/src/App.jsx#L13)                                                                                                                                                                                                                                                                                                           | Toggle an order and watch the count                      |
+| S5-R5 | State updates are immutable                         | [`App.jsx#L27-L34`](https://github.com/MarioAng38/Food_Delivery_App/blob/db387fe148325f4286d78a0d54669472a67e2363/frontend/src/App.jsx#L27-L34)                                                                                                                                                                                                                                                                                                   | Read the `map` and `filter` state updates                |
 | S5-R6 | Light/dark toggle uses state and `data-theme`       | [`App.jsx#L14-L24`](https://github.com/MarioAng38/Food_Delivery_App/blob/db387fe148325f4286d78a0d54669472a67e2363/frontend/src/App.jsx#L14-L24), [`App.jsx#L36-L55`](https://github.com/MarioAng38/Food_Delivery_App/blob/db387fe148325f4286d78a0d54669472a67e2363/frontend/src/App.jsx#L36-L55), [`App.css#L23-L65`](https://github.com/MarioAng38/Food_Delivery_App/blob/db387fe148325f4286d78a0d54669472a67e2363/frontend/src/App.css#L23-L65) | Toggle the button with both system color-scheme settings |
-| S5-R7 | No console warnings; README and AI log documented   | [`README.md#stage-5-local-state-and-events`](./README.md#stage-5-local-state-and-events), [`etapa-05.md`](./ai-log/etapa-05.md)                               | Check DevTools Console and read both documents           |
-| S5-R8 | “Stage 5” commit pushed                             | [`db387fe`](https://github.com/MarioAng38/Food_Delivery_App/commit/db387fe148325f4286d78a0d54669472a67e2363)                                                  | Check commit history                                     |
+| S5-R7 | No console warnings; README and AI log documented   | [`README.md#stage-5-local-state-and-events`](./README.md#stage-5-local-state-and-events), [`etapa-05.md`](./ai-log/etapa-05.md)                                                                                                                                                                                                                                                                                                                   | Check DevTools Console and read both documents           |
+| S5-R8 | “Stage 5” commit pushed                             | [`db387fe`](https://github.com/MarioAng38/Food_Delivery_App/commit/db387fe148325f4286d78a0d54669472a67e2363)                                                                                                                                                                                                                                                                                                                                      | Check commit history                                     |
 
 ## Stage 6: loading data from a mock API
 
@@ -217,16 +212,16 @@ an order. Create, delivery updates, and deletion use the `/comenzi`
 resource, so successful changes remain after a page reload. API failures are
 shown in the form or beside the order list.
 
-| ID    | Requirement                                                     | Where (permalink)                                                                                                                                                  | How to check                                  |
-| ----- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
-| S7-R1 | Controlled form: every field has `value` and `onChange`          | [`OrderForm.tsx#L71-L142`](./frontend/src/components/OrderForm.tsx#L71-L142)                                                                                                   | Read the form fields                          |
-| S7-R2 | An empty field shows an error and sends no request              | [`OrderForm.tsx#L19-L43`](./frontend/src/components/OrderForm.tsx#L19-L43)                                                                                                     | Submit the empty form, watch Network          |
-| S7-R3 | An added order appears in the list and survives a reload        | [`OrderPage.jsx#L71-L75`](./frontend/src/pages/OrderPage.jsx#L71-L75), [`api.js#L24-L29`](./frontend/src/api.js#L24-L29)                                                                     | Add an order, then reload                     |
-| S7-R4 | Ticking and deleting survive a reload                           | [`OrderPage.jsx#L46-L69`](./frontend/src/pages/OrderPage.jsx#L46-L69), [`api.js#L31-L42`](./frontend/src/api.js#L31-L42)                                                                     | Tick and delete an order, then reload         |
-| S7-R5 | Button disabled while sending; form clears only after success   | [`OrderForm.tsx#L44-L67`](./frontend/src/components/OrderForm.tsx#L44-L67), [`OrderForm.tsx#L139`](./frontend/src/components/OrderForm.tsx#L139)                                           | Stop the API and submit                       |
-| S7-R6 | `tw.json` in the repository root; test IDs from table 7.3       | [`tw.json`](./tw.json), [`OrderCard.tsx`](./frontend/src/components/OrderCard.tsx), [`OrderList.tsx`](./frontend/src/components/OrderList.tsx), [`OrderForm.tsx`](./frontend/src/components/OrderForm.tsx) | Query the test IDs in the console             |
-| S7-R7 | README Stage 7 section and AI log                               | [`README.md#stage-7-order-form-and-api-persistence`](./README.md#stage-7-order-form-and-api-persistence), [`etapa-07.md`](./ai-log/etapa-07.md)                    | Read both documents                           |
-| S7-R8 | "Stage 7" commit pushed                                         | [`10a45ba`](https://github.com/MarioAng38/Food_Delivery_App/commit/10a45ba7c146d422b313f6f907da2fb95f89b4b6), [`3618bfc`](https://github.com/MarioAng38/Food_Delivery_App/commit/3618bfc62cb68d5513f49b5bcf6ef3f6e5cfc9b5)                                 | Check commit history                          |
+| ID    | Requirement                                                   | Where (permalink)                                                                                                                                                                                                          | How to check                          |
+| ----- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| S7-R1 | Controlled form: every field has `value` and `onChange`       | [`OrderForm.tsx#L71-L142`](./frontend/src/components/OrderForm.tsx#L71-L142)                                                                                                                                               | Read the form fields                  |
+| S7-R2 | An empty field shows an error and sends no request            | [`OrderForm.tsx#L19-L43`](./frontend/src/components/OrderForm.tsx#L19-L43)                                                                                                                                                 | Submit the empty form, watch Network  |
+| S7-R3 | An added order appears in the list and survives a reload      | [`OrderPage.jsx#L71-L75`](./frontend/src/pages/OrderPage.jsx#L71-L75), [`api.js#L24-L29`](./frontend/src/api.js#L24-L29)                                                                                                   | Add an order, then reload             |
+| S7-R4 | Ticking and deleting survive a reload                         | [`OrderPage.jsx#L46-L69`](./frontend/src/pages/OrderPage.jsx#L46-L69), [`api.js#L31-L42`](./frontend/src/api.js#L31-L42)                                                                                                   | Tick and delete an order, then reload |
+| S7-R5 | Button disabled while sending; form clears only after success | [`OrderForm.tsx#L44-L67`](./frontend/src/components/OrderForm.tsx#L44-L67), [`OrderForm.tsx#L139`](./frontend/src/components/OrderForm.tsx#L139)                                                                           | Stop the API and submit               |
+| S7-R6 | `tw.json` in the repository root; test IDs from table 7.3     | [`tw.json`](./tw.json), [`OrderCard.tsx`](./frontend/src/components/OrderCard.tsx), [`OrderList.tsx`](./frontend/src/components/OrderList.tsx), [`OrderForm.tsx`](./frontend/src/components/OrderForm.tsx)                 | Query the test IDs in the console     |
+| S7-R7 | README Stage 7 section and AI log                             | [`README.md#stage-7-order-form-and-api-persistence`](./README.md#stage-7-order-form-and-api-persistence), [`etapa-07.md`](./ai-log/etapa-07.md)                                                                            | Read both documents                   |
+| S7-R8 | "Stage 7" commit pushed                                       | [`10a45ba`](https://github.com/MarioAng38/Food_Delivery_App/commit/10a45ba7c146d422b313f6f907da2fb95f89b4b6), [`3618bfc`](https://github.com/MarioAng38/Food_Delivery_App/commit/3618bfc62cb68d5513f49b5bcf6ef3f6e5cfc9b5) | Check commit history                  |
 
 ### Test IDs
 
@@ -309,3 +304,80 @@ document.querySelector("[data-testid=detail-title]").textContent; // on /comenzi
 - [x] S8-R6 Test IDs from tables 7.3 and 8.2 are present, and the detail route is `/comenzi/:id`
 - [x] S8-R7 README Stage 8 section and `ai-log/etapa-08.md` are complete
 - [x] S8-R8 Stage 8 commit is published on GitHub
+
+## Stage 9: own backend
+
+json-server is gone. The API is an Express 5 server in `backend/`, with REST
+routes for `/comenzi`, server side validation, CORS, a JSON 404 for unknown
+routes, and a central error handler. Every error answers in the same shape,
+`{ "error": "..." }`, and the frontend shows that message. Data is still kept
+in memory and resets on restart (Stage 10 moves it to MariaDB).
+
+`app.js` builds the app (middleware, routes, 404, errors) and `server.js` only
+starts it, so the app can be used without opening a port. Validation keeps only
+known fields (`name`, `quantity`, `delivered`, `payment_method`, `restaurant`);
+anything else, such as `id`, is ignored. The payment methods in
+`validation.js` are the same as in `frontend/src/constants.js`.
+
+### API
+
+| Method | Route          | Success | Errors                              |
+| ------ | -------------- | ------- | ----------------------------------- |
+| GET    | `/health`      | 200     |                                     |
+| GET    | `/comenzi`     | 200     |                                     |
+| GET    | `/comenzi/:id` | 200     | 400 invalid id, 404 missing         |
+| POST   | `/comenzi`     | 201     | 400 invalid data                    |
+| PATCH  | `/comenzi/:id` | 200     | 400 invalid id or data, 404 missing |
+| DELETE | `/comenzi/:id` | 204     | 400 invalid id, 404 missing         |
+| any    | other routes   |         | 404 `{ "error": "Ruta nu există" }` |
+
+Validation rules: `name` and `restaurant` are required, at most 100 characters;
+`quantity` is a whole number of at least 1 (default 1); `delivered` is a
+boolean (default false); `payment_method` is one of `CARD_ONLINE`,
+`CASH_ON_DELIVERY`, `APPLE_PAY` (default `CARD_ONLINE`).
+
+### Checking with curl
+
+```sh
+curl -s -w '  -> %{http_code}\n' http://localhost:3001/comenzi
+curl -s -w '  -> %{http_code}\n' -X POST http://localhost:3001/comenzi \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Din curl","payment_method":"CASH_ON_DELIVERY","restaurant":"Pizza Napoli"}'
+curl -s -w '  -> %{http_code}\n' -X POST http://localhost:3001/comenzi \
+  -H "Content-Type: application/json" -d '{"name":""}'
+curl -s -w '  -> %{http_code}\n' -X PATCH http://localhost:3001/comenzi/6 \
+  -H "Content-Type: application/json" -d '{"delivered":true}'
+curl -s -w '  -> %{http_code}\n' http://localhost:3001/comenzi/999
+curl -s -w '  -> %{http_code}\n' -X DELETE http://localhost:3001/comenzi/6
+```
+
+Expected codes: 200, 201, 400, 200, 404, 204. On Windows, run these from Git
+Bash or WSL; PowerShell handles the quotes differently.
+
+### Removed from the frontend
+
+| What                              | Where                                      |
+| --------------------------------- | ------------------------------------------ |
+| `db.json`                         | `frontend/db.json`                         |
+| `"api": "json-server ..."` script | `frontend/package.json`, `scripts`         |
+| `"json-server": "^0.17.4"`        | `frontend/package.json`, `devDependencies` |
+
+`package-lock.json` was updated with `npm install` after the removal.
+
+| ID    | Requirement                                        | Where (permalink)                                                                                         | How to check                    |
+| ----- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| S9-R1 | `npm run dev` in `backend/` starts the API on 3001 | [`backend/package.json`](./backend/package.json), [`server.js#L3-L7`](./backend/src/server.js#L3-L7)      | Run it, open `/health`          |
+| S9-R2 | All five routes answer with the right codes        | [`routes/comenzi.js#L30-L71`](./backend/src/routes/comenzi.js#L30-L71)                                    | curl commands above             |
+| S9-R3 | Invalid data returns 400 with a clear message      | [`validation.js#L9-L62`](./backend/src/validation.js#L9-L62)                                              | POST with an empty name         |
+| S9-R4 | React app works with json-server removed           | [`frontend/package.json`](./frontend/package.json), [`api.js#L9-L13`](./frontend/src/api.js#L9-L13)       | Stop everything but the backend |
+| S9-R5 | No CORS errors in the browser console              | [`app.js#L9`](./backend/src/app.js#L9)                                                                    | Open the console                |
+| S9-R6 | README Stage 9 section and AI log                  | [`README.md#stage-9-own-backend`](./README.md#stage-9-own-backend), [`etapa-09.md`](./ai-log/etapa-09.md) | Read both documents             |
+| S9-R7 | "Stage 9" commit pushed                            | _add the commit link after pushing_                                                                       | Check commit history            |
+
+- [x] S9-R1 `npm run dev` in `backend/` starts the server on port 3001
+- [x] S9-R2 The five routes answer correctly from curl, with the codes from table 9.1
+- [x] S9-R3 A request with invalid data returns 400 and a clear message
+- [x] S9-R4 The React app works with json-server stopped and removed from the project
+- [x] S9-R5 The browser console has no CORS errors
+- [x] S9-R6 README Stage 9 section and `ai-log/etapa-09.md` are complete
+- [ ] S9-R7 The "Stage 9" commit is published on GitHub
