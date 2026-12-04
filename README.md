@@ -406,13 +406,13 @@ The database is published on port 3307, because 3306 is often taken by a local
 MySQL. `backend/.env` must use the same `DB_USER`, `DB_PASSWORD`, `DB_NAME` and
 `DB_PORT` as the root `.env`.
 
-| Guide (TaskFlow) | Food Delivery App |
-| ---------------- | ----------------- |
-| `tasks`          | `comenzi`         |
-| `categorii`      | `restaurante`     |
-| ENUM `prioritate`| `payment_method`  |
-| BOOLEAN `gata`   | `delivered`       |
-| `/categorii`     | `/restaurante`    |
+| Guide (TaskFlow)  | Food Delivery App |
+| ----------------- | ----------------- |
+| `tasks`           | `comenzi`         |
+| `categorii`       | `restaurante`     |
+| ENUM `prioritate` | `payment_method`  |
+| BOOLEAN `gata`    | `delivered`       |
+| `/categorii`      | `/restaurante`    |
 
 `restaurant` (free text) became `restaurant_id`, a number or `null`. Every
 response from `/comenzi` carries `restaurant_id` and `restaurant`, the name from
@@ -420,17 +420,17 @@ the JOIN. An unknown `restaurant_id` answers 400 "Restaurantul nu există".
 For now every query uses the demo user (`user_id = 1`); Stage 11 replaces it
 with the user from the token.
 
-| ID     | Requirement                                   | Where (permalink)                                                                                                              | How to check                 |
-| ------ | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------- |
-| S10-R1 | three tables with primary and foreign keys    | [`schema.sql#L19-L48`](./database/schema.sql#L19-L48)                                                                          | Read                         |
-| S10-R2 | data survives server and container restart    | [`docker-compose.yml`](./docker-compose.yml) (volume `db_data`)                                                                | Restart, refresh             |
-| S10-R3 | list shows the restaurant name via JOIN       | [`routes/comenzi.js#L11-L16`](./backend/src/routes/comenzi.js#L11-L16) (`SELECT_COMANDA`)                                       | Open the list                |
-| S10-R4 | add, edit, toggle, delete from the UI         | [`OrderDetaliuPage.jsx#L82-L153`](./frontend/src/pages/OrderDetaliuPage.jsx#L82-L153)                                          | Try each                     |
-| S10-R5 | no SQL built from client values               | [`routes/comenzi.js`](./backend/src/routes/comenzi.js) (all queries use `?`)                                                    | Search for `${` in queries   |
-| S10-R6 | `.env` not on GitHub, app user is not root    | [`.gitignore`](./.gitignore), [`backend/.env.example`](./backend/.env.example)                                                 | Repo file list               |
-| S10-R7 | compose up starts the DB, down -v resets it   | [`docker-compose.yml`](./docker-compose.yml)                                                                                   | Run both                     |
-| S10-R8 | README Stage 10 section and AI log            | [`README.md#stage-10-mariadb-and-full-crud`](./README.md#stage-10-mariadb-and-full-crud), [`etapa-10.md`](./ai-log/etapa-10.md) | Read                         |
-| S10-R9 | "Stage 10" commit pushed                      | TODO: link to the commit                                                                                                       | Commit history               |
+| ID     | Requirement                                 | Where (permalink)                                                                                                               | How to check               |
+| ------ | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| S10-R1 | three tables with primary and foreign keys  | [`schema.sql#L19-L48`](./database/schema.sql#L19-L48)                                                                           | Read                       |
+| S10-R2 | data survives server and container restart  | [`docker-compose.yml`](./docker-compose.yml) (volume `db_data`)                                                                 | Restart, refresh           |
+| S10-R3 | list shows the restaurant name via JOIN     | [`routes/comenzi.js#L11-L16`](./backend/src/routes/comenzi.js#L11-L16) (`SELECT_COMANDA`)                                       | Open the list              |
+| S10-R4 | add, edit, toggle, delete from the UI       | [`OrderDetaliuPage.jsx#L82-L153`](./frontend/src/pages/OrderDetaliuPage.jsx#L82-L153)                                           | Try each                   |
+| S10-R5 | no SQL built from client values             | [`routes/comenzi.js`](./backend/src/routes/comenzi.js) (all queries use `?`)                                                    | Search for `${` in queries |
+| S10-R6 | `.env` not on GitHub, app user is not root  | [`.gitignore`](./.gitignore), [`backend/.env.example`](./backend/.env.example)                                                  | Repo file list             |
+| S10-R7 | compose up starts the DB, down -v resets it | [`docker-compose.yml`](./docker-compose.yml)                                                                                    | Run both                   |
+| S10-R8 | README Stage 10 section and AI log          | [`README.md#stage-10-mariadb-and-full-crud`](./README.md#stage-10-mariadb-and-full-crud), [`etapa-10.md`](./ai-log/etapa-10.md) | Read                       |
+| S10-R9 | "Stage 10" commit pushed                    | [`d3121e1`](https://github.com/MarioAng38/Food_Delivery_App/commit/d3121e19b5935de2e72218356a7fb0fa1bc28afc)                    | Commit history             |
 
 - [x] S10-R1 There are three tables, with primary and foreign keys
 - [x] S10-R2 Data survives a server and a container restart
@@ -440,4 +440,4 @@ with the user from the token.
 - [x] S10-R6 `.env` is not on GitHub, and the app does not connect as root
 - [x] S10-R7 `docker compose up -d` starts the database, and `docker compose down -v` resets it to the test data
 - [x] S10-R8 The README has the stage section, and `ai-log/etapa-10.md` is complete
-- [ ] S10-R9 The "Stage 10" commit is published on GitHub
+- [x] S10-R9 The "Stage 10" commit is published on GitHub
