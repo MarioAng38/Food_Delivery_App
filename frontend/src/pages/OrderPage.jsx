@@ -5,6 +5,7 @@ import OrderForm from "../components/OrderForm.tsx";
 import styles from "./OrderPage.module.css";
 import {
   fetchComenzi,
+  fetchRestaurante,
   createComanda,
   updateComanda,
   deleteComanda,
@@ -12,6 +13,7 @@ import {
 
 export default function OrderPage() {
   const [comenzi, setComenzi] = useState([]);
+  const [restaurante, setRestaurante] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [actionError, setActionError] = useState(null);
@@ -21,9 +23,13 @@ export default function OrderPage() {
     let ignore = false;
     async function loadComenzi() {
       try {
-        const data = await fetchComenzi();
+        const [dateComenzi, dateRestaurante] = await Promise.all([
+          fetchComenzi(),
+          fetchRestaurante(),
+        ]);
         if (!ignore) {
-          setComenzi(data);
+          setComenzi(dateComenzi);
+          setRestaurante(dateRestaurante);
         }
       } catch (err) {
         if (!ignore) {
@@ -70,7 +76,7 @@ export default function OrderPage() {
 
   async function handleAdd(comanda) {
     const creat = await createComanda(comanda);
-    setComenzi((prev) => [...prev, creat]);
+    setComenzi((prev) => [creat, ...prev]);
     setActionError(null);
   }
 
@@ -78,7 +84,11 @@ export default function OrderPage() {
     <div className={styles.grid}>
       <section className="panel">
         <h2>Adaugă comanda</h2>
-        <OrderForm onAdd={handleAdd} />
+        <OrderForm
+          restaurante={restaurante}
+          onSubmit={handleAdd}
+          arataStatus
+        />
       </section>
       <section className="panel">
         <div className={styles.listHeader}>

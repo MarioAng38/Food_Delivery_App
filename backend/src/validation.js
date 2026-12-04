@@ -3,7 +3,6 @@
 export const PAYMENT_METHODS = ["CARD_ONLINE", "CASH_ON_DELIVERY", "APPLE_PAY"];
 export const QUANTITY_MIN = 1;
 const NAME_MAX = 100;
-const RESTAURANT_MAX = 100;
 
 // partial = true pentru PATCH (se verifică doar câmpurile trimise)
 export function valideazaComanda(body, { partial = false } = {}) {
@@ -48,13 +47,13 @@ export function valideazaComanda(body, { partial = false } = {}) {
     }
   }
 
-  if (!partial || body.restaurant !== undefined) {
-    if (typeof body.restaurant !== "string" || body.restaurant.trim() === "") {
-      erori.push("restaurant este obligatoriu");
-    } else if (body.restaurant.trim().length > RESTAURANT_MAX) {
-      erori.push(`restaurant are maximum ${RESTAURANT_MAX} de caractere`);
+  // null sau lipsă înseamnă fără restaurant
+  if (!partial || body.restaurant_id !== undefined) {
+    const r = body.restaurant_id ?? null;
+    if (r !== null && (!Number.isInteger(r) || r <= 0)) {
+      erori.push("restaurant_id trebuie să fie un id valid sau null");
     } else {
-      date.restaurant = body.restaurant.trim();
+      date.restaurant_id = r;
     }
   }
 

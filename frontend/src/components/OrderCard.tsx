@@ -8,7 +8,7 @@ export type Order = {
   quantity: number;
   delivered: boolean;
   payment_method: string;
-  restaurant: string;
+  restaurant: string | null;
 };
 
 type OrderCardProps = {
@@ -49,7 +49,7 @@ export default function OrderCard({
           <span className={styles.tag}>
             {comanda.delivered ? "Livrată" : "În livrare"}
           </span>
-          <span className={styles.restaurant}>{comanda.restaurant}</span>
+          <span className={styles.restaurant}>{comanda.restaurant ?? "Fără restaurant"}</span>
           <span className={styles.tag}>
             {ETICHETE_PAYMENT_METHOD[comanda.payment_method] ??
               comanda.payment_method}

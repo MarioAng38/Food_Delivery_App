@@ -4,6 +4,7 @@
   "done": "delivered",
   "sample": {
     "payment_method": "CASH_ON_DELIVERY",
-    "restaurant": "Pizza Napoli"
-  }
+    "restaurant_id": 1
+  },
+  "categories": "restaurante"
 }

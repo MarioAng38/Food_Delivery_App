@@ -22,6 +22,9 @@ export function fetchComenzi() {
 export function fetchComanda(id) {
   return request(`${COMENZI_RESOURCE}/${id}`);
 }
+export function fetchRestaurante() {
+  return request("/restaurante");
+}
 
 export function createComanda(comanda) {
   return request(COMENZI_RESOURCE, {

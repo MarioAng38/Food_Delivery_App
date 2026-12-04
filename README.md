@@ -11,7 +11,7 @@ For customers who want to track what they ordered, how they paid, and which orde
 | quantity       | number       | positive whole number                      |
 | delivered      | boolean      | toggled from the list, default false       |
 | payment_method | fixed values | CARD_ONLINE, CASH_ON_DELIVERY, APPLE_PAY   |
-| restaurant     | relation     | Pizza Napoli, Sushi Zen, Burger House      |
+| restaurant_id  | relation     | `restaurante` table, optional (SET NULL)   |
 | user           | relation     | the owner of the item (from week 11)       |
 
 Sample data used across all stages:
@@ -25,6 +25,9 @@ Sample data used across all stages:
 ## How to run
 
 ```sh
+cp .env.example .env                         # then change the passwords
+docker compose up -d                         # MariaDB on port 3307
+cp backend/.env.example backend/.env         # same DB_* values as .env
 cd backend && npm install && npm run dev     # terminal 1, API on port 3001
 cd frontend && npm install && npm run dev    # terminal 2, app on port 5173
 ```
@@ -42,6 +45,7 @@ to change the port or the allowed CORS origin.
 | GitHub Copilot | Stage 7: Validation and test IDs                |
 | Claude Code    | Stage 8: Validation for routing and CSS Modules |
 | Claude Code    | Stage 9: Express backend and API checks         |
+| Claude Code    | Stage 10: MariaDB schema, routes and review     |
 
 Details per stage: see the ai-log/ folder.
 
@@ -56,6 +60,8 @@ Details per stage: see the ai-log/ folder.
 - [x] Stage 7: validated order form and API persistence
 - [x] Stage 8: routing, detail page, and CSS Modules
 - [x] Stage 9: own backend with Express
+- [x] Stage 10: MariaDB and full CRUD
+- [ ] Stage 11: authentication with JWT
 
 ## Stage 1: static mockup
 
@@ -310,12 +316,13 @@ document.querySelector("[data-testid=detail-title]").textContent; // on /comenzi
 json-server is gone. The API is an Express 5 server in `backend/`, with REST
 routes for `/comenzi`, server side validation, CORS, a JSON 404 for unknown
 routes, and a central error handler. Every error answers in the same shape,
-`{ "error": "..." }`, and the frontend shows that message. Data is still kept
-in memory and resets on restart (Stage 10 moves it to MariaDB).
+`{ "error": "..." }`, and the frontend shows that message. In Stage 9 data was
+kept in memory and reset on restart; Stage 10 moved it to MariaDB.
 
 `app.js` builds the app (middleware, routes, 404, errors) and `server.js` only
 starts it, so the app can be used without opening a port. Validation keeps only
-known fields (`name`, `quantity`, `delivered`, `payment_method`, `restaurant`);
+known fields (`name`, `quantity`, `delivered`, `payment_method`, and
+`restaurant_id` since Stage 10, which replaced the free-text `restaurant`);
 anything else, such as `id`, is ignored. The payment methods in
 `validation.js` are the same as in `frontend/src/constants.js`.
 
@@ -331,7 +338,7 @@ anything else, such as `id`, is ignored. The payment methods in
 | DELETE | `/comenzi/:id` | 204     | 400 invalid id, 404 missing         |
 | any    | other routes   |         | 404 `{ "error": "Ruta nu există" }` |
 
-Validation rules: `name` and `restaurant` are required, at most 100 characters;
+Validation rules (Stage 9; see Stage 10 for `restaurant_id`): `name` and `restaurant` were required, at most 100 characters;
 `quantity` is a whole number of at least 1 (default 1); `delivered` is a
 boolean (default false); `payment_method` is one of `CARD_ONLINE`,
 `CASH_ON_DELIVERY`, `APPLE_PAY` (default `CARD_ONLINE`).
@@ -381,3 +388,56 @@ Bash or WSL; PowerShell handles the quotes differently.
 - [x] S9-R5 The browser console has no CORS errors
 - [x] S9-R6 README Stage 9 section and `ai-log/etapa-09.md` are complete
 - [x] S9-R7 The "Stage 9" commit is published on GitHub
+
+## Stage 10: MariaDB and full CRUD
+
+MariaDB runs in Docker. Data lives in three tables, `users`, `restaurante` and
+`comenzi`, with foreign keys, parameterized queries and a LEFT JOIN that brings
+the restaurant name with every order. Editing is done on the detail page, with
+the same form used for adding.
+
+```sh
+cp .env.example .env
+docker compose up -d
+docker compose down -v && docker compose up -d   # reset to the schema.sql data
+```
+
+The database is published on port 3307, because 3306 is often taken by a local
+MySQL. `backend/.env` must use the same `DB_USER`, `DB_PASSWORD`, `DB_NAME` and
+`DB_PORT` as the root `.env`.
+
+| Guide (TaskFlow) | Food Delivery App |
+| ---------------- | ----------------- |
+| `tasks`          | `comenzi`         |
+| `categorii`      | `restaurante`     |
+| ENUM `prioritate`| `payment_method`  |
+| BOOLEAN `gata`   | `delivered`       |
+| `/categorii`     | `/restaurante`    |
+
+`restaurant` (free text) became `restaurant_id`, a number or `null`. Every
+response from `/comenzi` carries `restaurant_id` and `restaurant`, the name from
+the JOIN. An unknown `restaurant_id` answers 400 "Restaurantul nu există".
+For now every query uses the demo user (`user_id = 1`); Stage 11 replaces it
+with the user from the token.
+
+| ID     | Requirement                                   | Where (permalink)                                                                                                              | How to check                 |
+| ------ | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------- |
+| S10-R1 | three tables with primary and foreign keys    | [`schema.sql#L19-L48`](./database/schema.sql#L19-L48)                                                                          | Read                         |
+| S10-R2 | data survives server and container restart    | [`docker-compose.yml`](./docker-compose.yml) (volume `db_data`)                                                                | Restart, refresh             |
+| S10-R3 | list shows the restaurant name via JOIN       | [`routes/comenzi.js#L11-L16`](./backend/src/routes/comenzi.js#L11-L16) (`SELECT_COMANDA`)                                       | Open the list                |
+| S10-R4 | add, edit, toggle, delete from the UI         | [`OrderDetaliuPage.jsx#L82-L153`](./frontend/src/pages/OrderDetaliuPage.jsx#L82-L153)                                          | Try each                     |
+| S10-R5 | no SQL built from client values               | [`routes/comenzi.js`](./backend/src/routes/comenzi.js) (all queries use `?`)                                                    | Search for `${` in queries   |
+| S10-R6 | `.env` not on GitHub, app user is not root    | [`.gitignore`](./.gitignore), [`backend/.env.example`](./backend/.env.example)                                                 | Repo file list               |
+| S10-R7 | compose up starts the DB, down -v resets it   | [`docker-compose.yml`](./docker-compose.yml)                                                                                   | Run both                     |
+| S10-R8 | README Stage 10 section and AI log            | [`README.md#stage-10-mariadb-and-full-crud`](./README.md#stage-10-mariadb-and-full-crud), [`etapa-10.md`](./ai-log/etapa-10.md) | Read                         |
+| S10-R9 | "Stage 10" commit pushed                      | TODO: link to the commit                                                                                                       | Commit history               |
+
+- [x] S10-R1 There are three tables, with primary and foreign keys
+- [x] S10-R2 Data survives a server and a container restart
+- [x] S10-R3 The list shows the restaurant name, brought by a JOIN
+- [x] S10-R4 Adding, editing, toggling and deleting work from the UI
+- [x] S10-R5 No query builds SQL from values sent by the client
+- [x] S10-R6 `.env` is not on GitHub, and the app does not connect as root
+- [x] S10-R7 `docker compose up -d` starts the database, and `docker compose down -v` resets it to the test data
+- [x] S10-R8 The README has the stage section, and `ai-log/etapa-10.md` is complete
+- [ ] S10-R9 The "Stage 10" commit is published on GitHub
