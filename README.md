@@ -26,7 +26,7 @@ Sample data used across all stages:
 
 ```sh
 cp .env.example .env                         # then change the passwords
-docker compose up -d                         # MariaDB on port 3307
+docker compose up -d                         # MariaDB on port 3306
 cp backend/.env.example backend/.env         # same DB_* values as .env
 cd backend && npm install && npm run dev     # terminal 1, API on port 3001
 cd frontend && npm install && npm run dev    # terminal 2, app on port 5173
@@ -402,9 +402,10 @@ docker compose up -d
 docker compose down -v && docker compose up -d   # reset to the schema.sql data
 ```
 
-The database is published on port 3307, because 3306 is often taken by a local
-MySQL. `backend/.env` must use the same `DB_USER`, `DB_PASSWORD`, `DB_NAME` and
-`DB_PORT` as the root `.env`.
+The database is published on port 3306 (`DB_PORT` in the root `.env`). If 3306 is
+already taken by a local MySQL, set another port (for example 3307) in both your
+local `.env` files; the `.env.example` files keep 3306. `backend/.env` must use the
+same `DB_USER`, `DB_PASSWORD`, `DB_NAME` and `DB_PORT` as the root `.env`.
 
 | Guide (TaskFlow)  | Food Delivery App |
 | ----------------- | ----------------- |
