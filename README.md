@@ -462,11 +462,11 @@ docker compose down -v && docker compose up -d   # from the root: reload schema.
 The server refuses to start if `JWT_SECRET` is missing or shorter than 32
 characters. The value in `backend/.env.example` is public and only for testing.
 
-| Route                 | Body                     | Answer                               |
-| --------------------- | ------------------------ | ------------------------------------ |
-| `POST /auth/register` | `{ nume, email, parola }` | 201 `{ token, user }`, 409 if taken |
-| `POST /auth/login`    | `{ email, parola }`      | 200 `{ token, user }`, 401 otherwise |
-| `GET /auth/me`        | header `Authorization`   | the current user                     |
+| Route                 | Body                      | Answer                               |
+| --------------------- | ------------------------- | ------------------------------------ |
+| `POST /auth/register` | `{ nume, email, parola }` | 201 `{ token, user }`, 409 if taken  |
+| `POST /auth/login`    | `{ email, parola }`       | 200 `{ token, user }`, 401 otherwise |
+| `GET /auth/me`        | header `Authorization`    | the current user                     |
 
 `/comenzi` needs `Authorization: Bearer <token>`; `/restaurante` and `/health`
 stay public. In the app, `AuthContext` keeps the current user, `ProtectedRoute`
@@ -474,17 +474,17 @@ sends visitors to `/login` and remembers the requested page, and a 401 from the
 API logs the user out. The token is kept in `localStorage` for simplicity: any
 script running in the page can read it, so real apps prefer httpOnly cookies.
 
-| ID     | Requirement                                                   | Where (permalink)                                                                                                                                                  | How to check                              |
-| ------ | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
-| S11-R1 | register creates an account; password stored only as a bcrypt hash | [`routes/auth.js#L22-L47`](./backend/src/routes/auth.js#L22-L47), [`schema.sql#L53-L58`](./database/schema.sql#L53-L58)                                     | `SELECT parola_hash FROM users`           |
-| S11-R2 | wrong login returns 401 with a message that does not say what was wrong | [`routes/auth.js#L49-L63`](./backend/src/routes/auth.js#L49-L63)                                                                                       | Wrong password, unknown email             |
-| S11-R3 | protected route returns 401 without token                     | [`app.js#L23`](./backend/src/app.js#L23), [`middleware/auth.js#L3-L17`](./backend/src/middleware/auth.js#L3-L17)                                                   | curl without header                       |
-| S11-R4 | two users see different lists                                 | [`routes/comenzi.js#L44-L55`](./backend/src/routes/comenzi.js#L44-L55) (`req.user.id`)                                                                             | Log in as Ana, then Bogdan                |
-| S11-R5 | another user's order gives 404 on read, update and delete     | [`routes/comenzi.js#L29-L41`](./backend/src/routes/comenzi.js#L29-L41) (`loadComanda`)                                                                             | curl with Ana's token on Bogdan's id      |
-| S11-R6 | `user_id` comes only from `req.user.id`                       | [`routes/comenzi.js`](./backend/src/routes/comenzi.js)                                                                                                             | Search for `DEMO_USER_ID`, `req.body.user_id` |
-| S11-R7 | refresh keeps the session, logout closes it                   | [`AuthContext.jsx#L11-L25`](./frontend/src/auth/AuthContext.jsx#L11-L25)                                                                                           | Refresh, then Ieșire                      |
-| S11-R8 | README Stage 11 section and AI log                            | [`README.md#stage-11-authentication`](./README.md#stage-11-authentication), [`etapa-11.md`](./ai-log/etapa-11.md)                                                  | Read                                      |
-| S11-R9 | "Stage 11" commit pushed                                      | TODO: link to the "Stage 11" commit                                                                                                                                | Commit history                            |
+| ID     | Requirement                                                             | Where (permalink)                                                                                                       | How to check                                  |
+| ------ | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| S11-R1 | register creates an account; password stored only as a bcrypt hash      | [`routes/auth.js#L22-L47`](./backend/src/routes/auth.js#L22-L47), [`schema.sql#L53-L58`](./database/schema.sql#L53-L58) | `SELECT parola_hash FROM users`               |
+| S11-R2 | wrong login returns 401 with a message that does not say what was wrong | [`routes/auth.js#L49-L63`](./backend/src/routes/auth.js#L49-L63)                                                        | Wrong password, unknown email                 |
+| S11-R3 | protected route returns 401 without token                               | [`app.js#L23`](./backend/src/app.js#L23), [`middleware/auth.js#L3-L17`](./backend/src/middleware/auth.js#L3-L17)        | curl without header                           |
+| S11-R4 | two users see different lists                                           | [`routes/comenzi.js#L44-L55`](./backend/src/routes/comenzi.js#L44-L55) (`req.user.id`)                                  | Log in as Ana, then Bogdan                    |
+| S11-R5 | another user's order gives 404 on read, update and delete               | [`routes/comenzi.js#L29-L41`](./backend/src/routes/comenzi.js#L29-L41) (`loadComanda`)                                  | curl with Ana's token on Bogdan's id          |
+| S11-R6 | `user_id` comes only from `req.user.id`                                 | [`routes/comenzi.js`](./backend/src/routes/comenzi.js)                                                                  | Search for `DEMO_USER_ID`, `req.body.user_id` |
+| S11-R7 | refresh keeps the session, logout closes it                             | [`AuthContext.jsx#L11-L25`](./frontend/src/auth/AuthContext.jsx#L11-L25)                                                | Refresh, then Ieșire                          |
+| S11-R8 | README Stage 11 section and AI log                                      | [`README.md#stage-11-authentication`](./README.md#stage-11-authentication), [`etapa-11.md`](./ai-log/etapa-11.md)       | Read                                          |
+| S11-R9 | "Stage 11" commit pushed                                                | [`0cc131a`](https://github.com/MarioAng38/Food_Delivery_App/commit/0cc131abe9ee620869123f3022b093cc06207ab0)            | Commit history                                |
 
 - [x] S11-R1 Registering creates an account, and the database holds only the hash, starting with `$2b$`
 - [x] S11-R2 Login with wrong data answers 401, with a message that does not say what was wrong
@@ -494,4 +494,4 @@ script running in the page can read it, so real apps prefer httpOnly cookies.
 - [x] S11-R6 In the code, `user_id` comes only from `req.user.id`
 - [x] S11-R7 Reloading the page keeps the session, and the Ieșire button closes it
 - [x] S11-R8 The README has the stage section, and `ai-log/etapa-11.md` is complete
-- [ ] S11-R9 The "Stage 11" commit is published on GitHub
+- [x] S11-R9 The "Stage 11" commit is published on GitHub
