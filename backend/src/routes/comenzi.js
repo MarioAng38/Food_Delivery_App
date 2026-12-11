@@ -4,8 +4,8 @@ import { parseId, valideazaComanda } from "../validation.js";
 
 const router = Router();
 
-// Etapa 10: utilizator demo fix. În Etapa 11 este înlocuit cu id-ul din token.
-const DEMO_USER_ID = 1;
+// Regula de proprietate: fiecare interogare filtrează după req.user.id,
+// adică după id-ul din token, niciodată după un user_id trimis de client.
 
 // MariaDB întoarce BOOLEAN ca 0 sau 1
 function mapComanda(row) {
@@ -32,7 +32,7 @@ async function loadComanda(req, res) {
     res.status(400).json({ error: "Id invalid" });
     return null;
   }
-  const comanda = await getComanda(id, DEMO_USER_ID);
+  const comanda = await getComanda(id, req.user.id);
   if (!comanda) {
     res.status(404).json({ error: "Comanda nu există" });
     return null;
@@ -49,7 +49,7 @@ router.get("/", async (req, res) => {
      LEFT JOIN restaurante r ON r.id = c.restaurant_id
      WHERE c.user_id = ?
      ORDER BY c.delivered ASC, c.created_at DESC, c.id DESC`,
-    [DEMO_USER_ID]
+    [req.user.id]
   );
   res.json(rows.map(mapComanda));
 });
@@ -70,9 +70,9 @@ router.post("/", async (req, res) => {
   const [result] = await pool.query(
     `INSERT INTO comenzi (user_id, restaurant_id, name, quantity, delivered, payment_method)
      VALUES (?, ?, ?, ?, ?, ?)`,
-    [DEMO_USER_ID, date.restaurant_id, date.name, date.quantity, date.delivered, date.payment_method]
+    [req.user.id, date.restaurant_id, date.name, date.quantity, date.delivered, date.payment_method]
   );
-  res.status(201).json(await getComanda(result.insertId, DEMO_USER_ID));
+  res.status(201).json(await getComanda(result.insertId, req.user.id));
 });
 
 // PATCH /comenzi/:id (modificare parțială)
@@ -95,9 +95,9 @@ router.patch("/:id", async (req, res) => {
     `UPDATE comenzi
      SET name = ?, quantity = ?, delivered = ?, payment_method = ?, restaurant_id = ?
      WHERE id = ? AND user_id = ?`,
-    [noua.name, noua.quantity, noua.delivered, noua.payment_method, noua.restaurant_id, comanda.id, DEMO_USER_ID]
+    [noua.name, noua.quantity, noua.delivered, noua.payment_method, noua.restaurant_id, comanda.id, req.user.id]
   );
-  res.json(await getComanda(comanda.id, DEMO_USER_ID));
+  res.json(await getComanda(comanda.id, req.user.id));
 });
 
 // DELETE /comenzi/:id
@@ -106,7 +106,7 @@ router.delete("/:id", async (req, res) => {
   if (!comanda) return;
   await pool.query("DELETE FROM comenzi WHERE id = ? AND user_id = ?", [
     comanda.id,
-    DEMO_USER_ID,
+    req.user.id,
   ]);
   res.status(204).end();
 });

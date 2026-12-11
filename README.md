@@ -46,6 +46,7 @@ to change the port or the allowed CORS origin.
 | Claude Code    | Stage 8: Validation for routing and CSS Modules |
 | Claude Code    | Stage 9: Express backend and API checks         |
 | Claude Code    | Stage 10: MariaDB schema, routes and review     |
+| Claude Code    | Stage 11: JWT auth review and completion        |
 
 Details per stage: see the ai-log/ folder.
 
@@ -61,7 +62,8 @@ Details per stage: see the ai-log/ folder.
 - [x] Stage 8: routing, detail page, and CSS Modules
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
-- [ ] Stage 11: authentication with JWT
+- [x] Stage 11: authentication with JWT
+- [ ] Stage 12: Docker Compose
 
 ## Stage 1: static mockup
 
@@ -425,7 +427,7 @@ with the user from the token.
 | ------ | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
 | S10-R1 | three tables with primary and foreign keys  | [`schema.sql#L19-L48`](./database/schema.sql#L19-L48)                                                                           | Read                       |
 | S10-R2 | data survives server and container restart  | [`docker-compose.yml`](./docker-compose.yml) (volume `db_data`)                                                                 | Restart, refresh           |
-| S10-R3 | list shows the restaurant name via JOIN     | [`routes/comenzi.js#L11-L16`](./backend/src/routes/comenzi.js#L11-L16) (`SELECT_COMANDA`)                                       | Open the list              |
+| S10-R3 | list shows the restaurant name via JOIN     | [`routes/comenzi.js#L16-L26`](./backend/src/routes/comenzi.js#L16-L26) (`getComanda`)                                           | Open the list              |
 | S10-R4 | add, edit, toggle, delete from the UI       | [`OrderDetaliuPage.jsx#L82-L153`](./frontend/src/pages/OrderDetaliuPage.jsx#L82-L153)                                           | Try each                   |
 | S10-R5 | no SQL built from client values             | [`routes/comenzi.js`](./backend/src/routes/comenzi.js) (all queries use `?`)                                                    | Search for `${` in queries |
 | S10-R6 | `.env` not on GitHub, app user is not root  | [`.gitignore`](./.gitignore), [`backend/.env.example`](./backend/.env.example)                                                  | Repo file list             |
@@ -442,3 +444,54 @@ with the user from the token.
 - [x] S10-R7 `docker compose up -d` starts the database, and `docker compose down -v` resets it to the test data
 - [x] S10-R8 The README has the stage section, and `ai-log/etapa-10.md` is complete
 - [x] S10-R9 The "Stage 10" commit is published on GitHub
+
+## Stage 11: authentication
+
+Register and login with passwords hashed by bcrypt and JWT tokens. Every order
+belongs to a user, and the user id always comes from the token, never from the
+request body or the URL. Another user's order answers 404, not 403, so its
+existence is not confirmed. Demo accounts: `ana@fooddelivery.local` and
+`bogdan@fooddelivery.local`, password `parola123`.
+
+```sh
+cd backend
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"  # put it in backend/.env as JWT_SECRET
+docker compose down -v && docker compose up -d   # from the root: reload schema.sql with the demo users
+```
+
+The server refuses to start if `JWT_SECRET` is missing or shorter than 32
+characters. The value in `backend/.env.example` is public and only for testing.
+
+| Route                 | Body                     | Answer                               |
+| --------------------- | ------------------------ | ------------------------------------ |
+| `POST /auth/register` | `{ nume, email, parola }` | 201 `{ token, user }`, 409 if taken |
+| `POST /auth/login`    | `{ email, parola }`      | 200 `{ token, user }`, 401 otherwise |
+| `GET /auth/me`        | header `Authorization`   | the current user                     |
+
+`/comenzi` needs `Authorization: Bearer <token>`; `/restaurante` and `/health`
+stay public. In the app, `AuthContext` keeps the current user, `ProtectedRoute`
+sends visitors to `/login` and remembers the requested page, and a 401 from the
+API logs the user out. The token is kept in `localStorage` for simplicity: any
+script running in the page can read it, so real apps prefer httpOnly cookies.
+
+| ID     | Requirement                                                   | Where (permalink)                                                                                                                                                  | How to check                              |
+| ------ | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------- |
+| S11-R1 | register creates an account; password stored only as a bcrypt hash | [`routes/auth.js#L22-L47`](./backend/src/routes/auth.js#L22-L47), [`schema.sql#L53-L58`](./database/schema.sql#L53-L58)                                     | `SELECT parola_hash FROM users`           |
+| S11-R2 | wrong login returns 401 with a message that does not say what was wrong | [`routes/auth.js#L49-L63`](./backend/src/routes/auth.js#L49-L63)                                                                                       | Wrong password, unknown email             |
+| S11-R3 | protected route returns 401 without token                     | [`app.js#L23`](./backend/src/app.js#L23), [`middleware/auth.js#L3-L17`](./backend/src/middleware/auth.js#L3-L17)                                                   | curl without header                       |
+| S11-R4 | two users see different lists                                 | [`routes/comenzi.js#L44-L55`](./backend/src/routes/comenzi.js#L44-L55) (`req.user.id`)                                                                             | Log in as Ana, then Bogdan                |
+| S11-R5 | another user's order gives 404 on read, update and delete     | [`routes/comenzi.js#L29-L41`](./backend/src/routes/comenzi.js#L29-L41) (`loadComanda`)                                                                             | curl with Ana's token on Bogdan's id      |
+| S11-R6 | `user_id` comes only from `req.user.id`                       | [`routes/comenzi.js`](./backend/src/routes/comenzi.js)                                                                                                             | Search for `DEMO_USER_ID`, `req.body.user_id` |
+| S11-R7 | refresh keeps the session, logout closes it                   | [`AuthContext.jsx#L11-L25`](./frontend/src/auth/AuthContext.jsx#L11-L25)                                                                                           | Refresh, then Ieșire                      |
+| S11-R8 | README Stage 11 section and AI log                            | [`README.md#stage-11-authentication`](./README.md#stage-11-authentication), [`etapa-11.md`](./ai-log/etapa-11.md)                                                  | Read                                      |
+| S11-R9 | "Stage 11" commit pushed                                      | TODO: link to the "Stage 11" commit                                                                                                                                | Commit history                            |
+
+- [x] S11-R1 Registering creates an account, and the database holds only the hash, starting with `$2b$`
+- [x] S11-R2 Login with wrong data answers 401, with a message that does not say what was wrong
+- [x] S11-R3 Without a token, the protected route answers 401
+- [x] S11-R4 Two users see different lists
+- [x] S11-R5 A user gets 404 for another user's order, on read, update and delete
+- [x] S11-R6 In the code, `user_id` comes only from `req.user.id`
+- [x] S11-R7 Reloading the page keeps the session, and the Ieșire button closes it
+- [x] S11-R8 The README has the stage section, and `ai-log/etapa-11.md` is complete
+- [ ] S11-R9 The "Stage 11" commit is published on GitHub

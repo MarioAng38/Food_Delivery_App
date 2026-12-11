@@ -6,6 +6,11 @@ const PORT = Number(process.env.PORT) || 3001;
 const INCERCARI = 10;
 const PAUZA_MS = 3000;
 
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+  console.error("JWT_SECRET lipsește sau e prea scurt (minimum 32 de caractere).");
+  process.exit(1);
+}
+
 // MariaDB poate avea nevoie de câteva secunde după docker compose up,
 // așa că verificarea se reîncearcă în loc să oprească serverul
 async function verificaBaza() {
